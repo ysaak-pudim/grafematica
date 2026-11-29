@@ -130,7 +130,6 @@ class NavigationDestinationWidget extends SignalWidget {
   @override
   Widget build(BuildContext context) {
     final iconColor = Theme.of(context).iconTheme.color;
-    final dividerColor = Theme.of(context).dividerColor;
 
     return iconButton(
       Icon(
