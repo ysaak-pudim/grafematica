@@ -14,12 +14,12 @@ class LearnPage extends StatelessWidget {
             subject: .new(
               name: "Fermat's Little Theorem",
               level: .intermediate,
-              dependencies: [
+              dependencies: {
                 .new(level: .intermediate),
                 .new(level: .intermediate),
                 .new(level: .beginner),
-                .new(level: .unrated)
-              ]
+                .new(level: .unrated),
+              },
             ),
           ),
         ],
