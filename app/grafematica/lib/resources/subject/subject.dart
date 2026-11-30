@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
 
@@ -54,7 +56,7 @@ class Subject {
     Set<Subject>? dependents,
   }) {
     // it uses a simple, unique id
-    this.id = id ?? "generated-id-$_getNewID";
+    this.id = id ?? "subject-$_getNewID";
 
     // we want the elements, not the reference to the sets
     _dependencies = {...?dependencies};
@@ -93,8 +95,30 @@ class Subject {
 
   /// Returns a [Subject] instance from a JSON string.
   factory Subject.fromJsonString(String jsonContent) {
+    late final Map<String, dynamic> _map;
     // TODO
-    return Subject();
+    try {
+      _map = jsonDecode("") as Map<String, dynamic>;
+      return Subject(
+        name: _map['name'] as String,
+        id: _map['id'] as String,
+        level: DifficultyLevel.fromString(_map['level'] as String),
+        description: _map['description'] as String,
+        dependencies: {},
+        dependents: {},
+      );
+    }
+    catch (e) {
+      return Subject._error(e);
+    }
+  }
+  
+  factory Subject._error([Object? e]) {
+    return Subject(
+      name: "ERROR: $e",
+      id: "wrong-subject-$_getNewWrongSubjectID",
+      description: "This is a wrong created subject that should not exist.",
+    );
   }
 
   /// Returns a set of all its dependencies
@@ -206,10 +230,17 @@ class Subject {
     return list;
   }
 
-  static int _lastID = 0;
+  static int _subjectID = 0;
   static int get _getNewID {
-    int id = _lastID;
-    _lastID++;
+    final id = _subjectID;
+    _subjectID++;
+    return id;
+  }
+  
+  static int _wrongSubjectID = 0;
+  static int get _getNewWrongSubjectID {
+    final id = _wrongSubjectID;
+    _wrongSubjectID++;
     return id;
   }
 

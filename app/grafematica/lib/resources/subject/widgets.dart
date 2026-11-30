@@ -32,6 +32,7 @@ class SubjectWidget extends StatelessWidget {
     .master => Colors.black,
     .epic => Colors.deepPurple,
     .unrated => Colors.grey.withAlpha(130),
+    .unknown => Colors.white30,
   };
 
   String get levelName => _subject.level.toString();
