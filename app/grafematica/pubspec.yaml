@@ -52,6 +52,7 @@ dependencies:
       url: https://github.com/btwld/mix.git
       path: packages/mix_winds
   mix: ^2.4.0
+  logger: ^2.8.0
 
 dev_dependencies:
   flutter_test:
