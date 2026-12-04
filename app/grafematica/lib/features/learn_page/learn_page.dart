@@ -19,6 +19,15 @@ class LearnPage extends StatelessWidget {
                 .new(level: .intermediate),
                 .new(level: .beginner),
                 .new(level: .unrated),
+                .fromJsonString(
+                  """
+                    {
+                      "id": "s-id-x",
+                      "name": "Wolstenholme's Theorem",
+                      "level": "beginner"
+                    }
+                  """
+                )
               },
             ),
           ),

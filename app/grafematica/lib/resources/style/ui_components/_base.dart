@@ -10,7 +10,7 @@ BoxStyler get boxBaseStyle =>
 // outlined box base
 BoxStyler get outlinedBoxBaseStyle => boxBaseStyle.onBuilder((context) {
   Color dividerColor = Theme.of(context).dividerColor;
-  return .border(.width(1).color(dividerColor));
+  return .border(.width(1.5).color(dividerColor));
 });
 
 // flexbox base
@@ -23,7 +23,7 @@ FlexBoxStyler get flexBoxBaseStyle => FlexBoxStyler()
 FlexBoxStyler get outlinedFlexBoxBaseStyle =>
     flexBoxBaseStyle.onBuilder((context) {
       Color dividerColor = Theme.of(context).dividerColor;
-      return .border(.width(1).color(dividerColor));
+      return .border(.width(1.5).color(dividerColor));
     });
 
 // button base

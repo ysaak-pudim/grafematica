@@ -12,6 +12,7 @@ class SubjectWidget extends StatelessWidget {
               subjectTitleWidget(),
               Row(
                 mainAxisAlignment: .spaceBetween,
+                mainAxisSize: .max,
                 children: [subjectLevelWidget(), subjectDependenciesWidget()],
               ),
             ],
@@ -19,21 +20,15 @@ class SubjectWidget extends StatelessWidget {
     );
   }
 
-  SubjectWidget.richGraphNode({super.key, required this._subject}) {}
+  SubjectWidget.richGraphNode({super.key, required this._subject}) {
+    //
+  }
 
-  SubjectWidget.graphNode({super.key, required this._subject}) {}
+  SubjectWidget.graphNode({super.key, required this._subject}) {
+    _widget = Pressable(child: levelCircleWidget(levelColor), onPress: () {});
+  }
 
   SubjectWidget.mention({super.key, required this._subject}) {}
-
-  static Color colorByLevel(DifficultyLevel level) => switch (level) {
-    .beginner => Colors.green,
-    .intermediate => Colors.blue,
-    .advanced => Colors.deepOrange,
-    .master => Colors.black,
-    .epic => Colors.deepPurple,
-    .unrated => Colors.grey.withAlpha(130),
-    .unknown => Colors.white30,
-  };
 
   String get levelName => _subject.level.toString();
   Color get levelColor => colorByLevel(_subject.level);
@@ -96,7 +91,17 @@ class SubjectWidget extends StatelessWidget {
     try {
       return _widget;
     } catch (e) {
-      return box(child: Text(e.toString()),);
+      return box(child: Text(e.toString()));
     }
   }
+  
+  static Color colorByLevel(DifficultyLevel level) => switch (level) {
+    .beginner     => Colors.green,
+    .intermediate => Colors.blue,
+    .advanced     => Colors.deepOrange,
+    .master       => Colors.black,
+    .epic         => Colors.deepPurple,
+    .unrated      => Colors.grey.withAlpha(130),
+    .unknown      => Colors.white30,
+  };
 }
