@@ -53,7 +53,7 @@ class HomeNavigationOptionWidget extends SignalWidget {
               ),
             ],
           ),
-          Text(description ?? loremIpsum),
+          text(description ?? loremIpsum),
         ],
       ),
     );

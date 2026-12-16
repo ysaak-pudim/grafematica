@@ -44,7 +44,7 @@ class SubjectWidget extends StatelessWidget {
     ),
   );
 
-  Widget subjectTitleWidget() => box(child: h3(_subject.name));
+  Widget subjectTitleWidget() => box(child: h3(_subject.title));
 
   Widget subjectLevelWidget() =>
       outlinedRow
@@ -94,14 +94,16 @@ class SubjectWidget extends StatelessWidget {
       return box(child: Text(e.toString()));
     }
   }
-  
+
   static Color colorByLevel(DifficultyLevel level) => switch (level) {
-    .beginner     => Colors.green,
+    .beginner => Colors.green,
     .intermediate => Colors.blue,
-    .advanced     => Colors.deepOrange,
-    .master       => Colors.black,
-    .epic         => Colors.deepPurple,
-    .unrated      => Colors.grey.withAlpha(130),
-    .unknown      => Colors.white30,
+    .advanced => Colors.deepOrange,
+    .master => Colors.black,
+    .epic => Colors.deepPurple,
+    .unrated => Colors.grey.withAlpha(130),
+    .unknown => Colors.white30,
   };
 }
+
+void showSubjectPage(BuildContext context, Subject subject) {}

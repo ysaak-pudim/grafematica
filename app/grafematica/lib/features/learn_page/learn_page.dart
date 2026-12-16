@@ -1,6 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:signals_flutter/signals_flutter.dart';
+
 import 'package:grafematica/resources/style/ui_components/ui_components.dart';
 import 'package:grafematica/resources/subject/subject.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:grafematica/resources/search/search.dart';
+
+part 'data.dart';
+part 'widgets.dart';
 
 class LearnPage extends StatelessWidget {
   const LearnPage({super.key});
@@ -8,26 +14,16 @@ class LearnPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: column(
+      child: column.crossAxisAlignment(.start)(
         children: [
+          HeaderWidget(),
           SubjectWidget.listItem(
             subject: .new(
-              name: "Fermat's Little Theorem",
+              title: "Fermat's Little Theorem",
               level: .intermediate,
               dependencies: {
                 .new(level: .intermediate),
-                .new(level: .intermediate),
-                .new(level: .beginner),
                 .new(level: .unrated),
-                .fromJsonString(
-                  """
-                    {
-                      "id": "s-id-x",
-                      "name": "Wolstenholme's Theorem",
-                      "level": "beginner"
-                    }
-                  """
-                )
               },
             ),
           ),

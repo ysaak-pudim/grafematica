@@ -1,37 +1,39 @@
 part of 'ui_components.dart';
 
 // primary
-Widget primaryButton({required Widget child, required VoidCallback? onPress}) =>
-    PressableBox(style: buttonBaseStyle, onPress: onPress, child: child);
+Widget primaryButton({required Widget child, VoidCallback? onPress}) =>
+    PressableBox(style: primaryButtonStyle, onPress: onPress, child: child);
 
 // secondary
-Widget secondaryButton({
-  required Widget child,
-  required VoidCallback? onPress,
-}) => PressableBox(style: buttonBaseStyle, onPress: onPress, child: child);
+Widget secondaryButton({required Widget child, VoidCallback? onPress}) =>
+    PressableBox(style: buttonBaseStyle, onPress: onPress, child: child);
 
 // outlined
-Widget outlinedButton({
-  required Widget child,
-  required VoidCallback? onPress,
-}) => PressableBox(
-  style: buttonBaseStyle.merge(outlinedBoxBaseStyle).onBuilder((context) {
-    final dividerColor = Theme.of(context).dividerColor;
-    return BoxStyler().onHovered(.border(.color(dividerColor.withAlpha(150))));
-  }),
-  onPress: onPress,
-  child: child,
-);
+Widget outlinedButton({required Widget child, VoidCallback? onPress}) =>
+    PressableBox(style: outlinedButtonStyle, onPress: onPress, child: child);
 
 // icon
-Widget iconButton(Icon icon, {VoidCallback? onPress}) {
-  return PressableBox(
-    style: buttonBaseStyle.onBuilder((context) {
-      final hoverColor = Theme.of(context).hoverColor;
-      final bgColor = Theme.of(context).scaffoldBackgroundColor;
-      return .color(bgColor).onHovered(.color(hoverColor));
-    }),
-    onPress: onPress,
-    child: icon,
-  );
-}
+Widget iconButton(Icon icon, {VoidCallback? onPress}) =>
+    PressableBox(style: primaryButtonStyle, onPress: onPress, child: icon);
+
+// outlined icon
+Widget outlinedIconButton(Icon icon, {VoidCallback? onPress}) =>
+    PressableBox(style: outlinedButtonStyle, onPress: onPress, child: icon);
+
+//===================================
+
+// STYLE PART
+
+// primary button style
+BoxStyler get primaryButtonStyle => buttonBaseStyle.onBuilder(
+  (context) => BoxStyler().onHovered(.color(Theme.of(context).hoverColor)),
+);
+
+// outlined button style
+BoxStyler get outlinedButtonStyle => buttonBaseStyle
+    .merge(outlinedBoxBaseStyle)
+    .onBuilder(
+      ((context) => BoxStyler().onHovered(
+        .border(.color(Theme.of(context).dividerColor.withAlpha(150))),
+      )),
+    );

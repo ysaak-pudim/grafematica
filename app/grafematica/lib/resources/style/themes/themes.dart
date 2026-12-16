@@ -8,6 +8,5 @@ class AppThemes {
     scaffoldBackgroundColor: Colors.black,
     hoverColor: const Color.fromARGB(255, 29, 29, 29),
     iconTheme: IconThemeData(color: Colors.grey),
-    textTheme: TextTheme(displayLarge: TextStyle(fontSize: 25))
   );
 }
