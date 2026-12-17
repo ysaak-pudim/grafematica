@@ -5,16 +5,16 @@ enum CharacteristicOfSearch {
   modificationDate,
 }
 
-typedef ListFilterComponent<K> = (
-  Searchable component, {
+typedef ListFilterComponent<S extends Searchable, K> = (
+  S component, {
   K filterItem,
   double weight,
 });
-typedef ListFilterModel<K> = List<ListFilterComponent<K>>;
+typedef ListFilterModel<S extends Searchable, K> = List<ListFilterComponent<S, K>>;
 
 class Search {
-  static ListFilterModel find<T extends Searchable>({
-    required Iterable<T> items,
+  static ListFilterModel<S, T> find<S extends Searchable, T>({
+    required Iterable<S> items,
     required String searchText,
     required CharacteristicOfSearch characteristic,
   }) {
@@ -24,9 +24,9 @@ class Search {
         // It uses a lightweight algorithm to find matches on titles
         // based on [searchText] variable
         case .title:
-          final list = _stringFilter(
+          final list = _stringFilter<S>(
             items
-                .map<ListFilterComponent<String>>(
+                .map<ListFilterComponent<S, String>>(
                   (i) => (i, filterItem: i.title, weight: 0),
                 )
                 .toList(),
@@ -36,9 +36,9 @@ class Search {
         // .description case.
         // It uses the same algorithm as for the .title case.
         case .description:
-          final list = _stringFilter(
+          final list = _stringFilter<S>(
             items
-                .map<ListFilterComponent<String>>(
+                .map<ListFilterComponent<S, String>>(
                   (i) => (i, filterItem: i.description, weight: 0),
                 )
                 .toList(),
@@ -49,7 +49,7 @@ class Search {
         // It uses a proper algorithm, based on .title case algorithm
         case .creationDate:
           final list = items
-              .map<ListFilterComponent<DateTime>>(
+              .map<ListFilterComponent<S, DateTime>>(
                 (i) => (i, filterItem: i.creationDate, weight: 0),
               )
               .toList();
@@ -58,7 +58,7 @@ class Search {
         // It uses the same algorithm as for the .creationDate case.
         case .modificationDate:
           final list = items
-              .map<ListFilterComponent<DateTime>>(
+              .map<ListFilterComponent<S, DateTime>>(
                 (i) => (i, filterItem: i.modificationDate, weight: 0),
               )
               .toList();
@@ -71,8 +71,8 @@ class Search {
     return [];
   }
 
-  static ListFilterModel<String> _stringFilter(
-    ListFilterModel<String> list,
+  static ListFilterModel<S, String> _stringFilter<S extends Searchable>(
+    ListFilterModel<S, String> list,
     String text,
   ) {
     // TODO

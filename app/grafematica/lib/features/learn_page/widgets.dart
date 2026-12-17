@@ -47,7 +47,7 @@ class SearchContextWidget extends StatelessWidget {
           onChanged: (txt) {
             userSearch.value = txt;
 
-            searchResults.value = Search.find<Subject>(
+            searchResults.value = Search.find<Subject, String>(
               items: Subject.allSubjects,
               searchText: txt,
               characteristic: .title,
@@ -58,7 +58,7 @@ class SearchContextWidget extends StatelessWidget {
           children: <Widget>[
             text('results:'),
             ...searchResults.value.map<SubjectWidget>(
-              (s) => .listItem(subject: s),
+              (r) => .listItem(subject: r.$1),
             ),
           ],
         ),
