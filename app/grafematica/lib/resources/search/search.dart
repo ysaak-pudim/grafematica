@@ -1,4 +1,10 @@
+import 'package:logger/logger.dart';
+
+import 'package:grafematica/sugar/sugar.dart';
+
 part '_tools.dart';
+
+final _logger = Logger();
 
 enum CharacteristicOfSearch {
   title,
@@ -44,7 +50,7 @@ final class Search<S extends Searchable> {
           return _stringFilter(
             items
                 .map<ListFilterComponent<S, String>>(
-                  (c) => .new(c, filterItem: c.title),
+                  (s) => .new(s, filterItem: s.title),
                 )
                 .toList(),
             searchText,
@@ -56,7 +62,7 @@ final class Search<S extends Searchable> {
           return _stringFilter(
             items
                 .map<ListFilterComponent<S, String>>(
-                  (c) => .new(c, filterItem: c.description),
+                  (s) => .new(s, filterItem: s.description),
                 )
                 .toList(),
             searchText,
@@ -74,7 +80,7 @@ final class Search<S extends Searchable> {
         // TODO
       }
     } catch (e) {
-      //
+      print(e);
     }
     return [];
   }
@@ -84,7 +90,6 @@ final class Search<S extends Searchable> {
       ..applyWeights(searchText)
       ..removeNullWeights()
       ..orderByWeight();
-
-    return items.simplified as List<S>;
+    return items.simplified<S>();
   }
 }

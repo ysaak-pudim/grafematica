@@ -442,8 +442,8 @@ enum SubjectCategoryFilter {
         }
         return list;
 
-      case _:
-        return [];
+      //case _:
+      //  return [];
     }
   }
 }

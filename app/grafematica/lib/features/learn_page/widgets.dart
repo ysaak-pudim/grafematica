@@ -31,7 +31,7 @@ void showSubjectSearchContext(BuildContext context) {
   );
 }
 
-class SearchContextWidget extends StatelessWidget {
+class SearchContextWidget extends SignalWidget {
   const SearchContextWidget({super.key});
 
   @override
@@ -45,20 +45,21 @@ class SearchContextWidget extends StatelessWidget {
         ),
         TextField(
           onChanged: (txt) {
+            print('search changed: $txt');
             userSearch.value = txt;
 
-            searchResults.value = Search.find<Subject>(
+            subjectSearchResults.value = subjectSearch.find(
               items: Subject.allSubjects,
               searchText: txt,
               characteristic: .title,
-            ) as ListFilterModel<Subject, String>;
+            );
           },
         ),
         column.crossAxisAlignment(.start)(
           children: <Widget>[
             text('results:'),
-            ...searchResults.value.map<SubjectWidget>(
-              (r) => .listItem(subject: r.$1),
+            ...subjectSearchResults.value.map<SubjectWidget>(
+              (r) => .listItem(subject: r),
             ),
           ],
         ),

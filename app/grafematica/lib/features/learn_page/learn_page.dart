@@ -22,8 +22,13 @@ class LearnPage extends StatelessWidget {
               title: "Fermat's Little Theorem",
               level: .intermediate,
               dependencies: {
-                .new(level: .intermediate),
-                .new(level: .unrated),
+                .new(
+                  title: "Inclusion-Exclusion Principle",
+                  level: .intermediate,
+                ),
+                .new(title: "Wilson's Theorem", level: .unrated),
+                .new(title: "Sum of products"),
+                .new(title: "Sum of partial items"),
               },
             ),
           ),

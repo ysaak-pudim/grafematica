@@ -28,7 +28,9 @@ class SubjectWidget extends StatelessWidget {
     _widget = Pressable(child: levelCircleWidget(levelColor), onPress: () {});
   }
 
-  SubjectWidget.mention({super.key, required this._subject}) {}
+  SubjectWidget.mention({super.key, required this._subject}) {
+    //TODO
+  }
 
   String get levelName => _subject.level.toString();
   Color get levelColor => colorByLevel(_subject.level);

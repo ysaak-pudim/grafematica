@@ -1,21 +1,12 @@
 part of 'search.dart';
 
-Iterable<int> range(int start, int stop, [int? step]) {
-  if (step == 0) {
-    throw ArgumentError.value(step, 'step', 'step should not be zero.');
-  }
-  final needsToDecrease = (stop - start).isNegative;
-  final needsToIncrease = !needsToDecrease;
-  final bool cannotReachFinal = step == null
-      ? false
-      : (needsToIncrease && step < 0 || needsToDecrease && step > 0);
-
-  if (cannotReachFinal) {
-    return [];
-  } else {
-    final step_ = step ?? (needsToIncrease ? 1 : -1);
-    final count = ((stop - start) / step_).ceil();
-    return .generate(count, (index) => start + (step_ * index));
+extension on String {
+  List<String> pythonSplit(String pattern) {
+    if (contains(pattern)) {
+      return split(pattern);
+    } else {
+      return [this];
+    }
   }
 }
 
@@ -62,8 +53,8 @@ extension _ListFilterModelSearchTools on ListFilterModel {
     return indexOfMaxWeight_;
   }
 
-  List<Searchable> get simplified =>
-      map<Searchable>((item) => item.searchable).toList();
+  List<S> simplified<S extends Searchable>() =>
+      map<S>((item) => item.searchable as S).toList();
 }
 
 extension _ListFilterComponentSearchTools on ListFilterComponent {
@@ -72,7 +63,8 @@ extension _ListFilterComponentSearchTools on ListFilterComponent {
   }
 
   int getSearchWeight(String searchText) {
-    final txt = filterItem.toString();
+    searchText = searchText.trim().toLowerCase();
+    final txt = filterItem.toString().toLowerCase();
     // weight variable
     int weight = 0;
 
@@ -82,10 +74,10 @@ extension _ListFilterComponentSearchTools on ListFilterComponent {
 
       // otherwise another weight analysis
     } else {
-      for (final word in searchText.split(' ')) {
+      for (final word in searchText.pythonSplit(' ')) {
         if (txt.contains(word)) {
           var wordTempWeight = 4;
-          final int occurrencies = txt.split(word).length - 1;
+          final int occurrencies = txt.pythonSplit(word).length - 1;
 
           if (occurrencies >= 2) {
             wordTempWeight *= occurrencies;
