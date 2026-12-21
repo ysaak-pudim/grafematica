@@ -1,3 +1,5 @@
+part '_tools.dart';
+
 enum CharacteristicOfSearch {
   title,
   description,
@@ -5,15 +7,30 @@ enum CharacteristicOfSearch {
   modificationDate,
 }
 
-typedef ListFilterComponent<S extends Searchable, K> = (
-  S component, {
-  K filterItem,
-  double weight,
-});
-typedef ListFilterModel<S extends Searchable, K> = List<ListFilterComponent<S, K>>;
+abstract class Searchable {
+  late String title;
+  late String description;
+  late DateTime creationDate;
+  late DateTime modificationDate;
+}
 
-class Search {
-  static ListFilterModel<S, T> find<S extends Searchable, T>({
+typedef ListFilterModel<S extends Searchable, K> =
+    List<ListFilterComponent<S, K>>;
+
+final class ListFilterComponent<S extends Searchable, K> {
+  S searchable;
+  K filterItem;
+  int weight;
+
+  ListFilterComponent(
+    this.searchable, {
+    required this.filterItem,
+    this.weight = 0,
+  });
+}
+
+final class Search<S extends Searchable> {
+  List<S> find({
     required Iterable<S> items,
     required String searchText,
     required CharacteristicOfSearch characteristic,
@@ -24,10 +41,10 @@ class Search {
         // It uses a lightweight algorithm to find matches on titles
         // based on [searchText] variable
         case .title:
-          final list = _stringFilter<S>(
+          return _stringFilter(
             items
                 .map<ListFilterComponent<S, String>>(
-                  (i) => (i, filterItem: i.title, weight: 0),
+                  (c) => .new(c, filterItem: c.title),
                 )
                 .toList(),
             searchText,
@@ -36,10 +53,10 @@ class Search {
         // .description case.
         // It uses the same algorithm as for the .title case.
         case .description:
-          final list = _stringFilter<S>(
+          return _stringFilter(
             items
                 .map<ListFilterComponent<S, String>>(
-                  (i) => (i, filterItem: i.description, weight: 0),
+                  (c) => .new(c, filterItem: c.description),
                 )
                 .toList(),
             searchText,
@@ -48,21 +65,12 @@ class Search {
         // .creationDate case.
         // It uses a proper algorithm, based on .title case algorithm
         case .creationDate:
-          final list = items
-              .map<ListFilterComponent<S, DateTime>>(
-                (i) => (i, filterItem: i.creationDate, weight: 0),
-              )
-              .toList();
+          return [];
 
         // .modificationDate case.
         // It uses the same algorithm as for the .creationDate case.
         case .modificationDate:
-          final list = items
-              .map<ListFilterComponent<S, DateTime>>(
-                (i) => (i, filterItem: i.modificationDate, weight: 0),
-              )
-              .toList();
-
+          return [];
         // TODO
       }
     } catch (e) {
@@ -71,18 +79,12 @@ class Search {
     return [];
   }
 
-  static ListFilterModel<S, String> _stringFilter<S extends Searchable>(
-    ListFilterModel<S, String> list,
-    String text,
-  ) {
-    // TODO
-    return [];
-  }
-}
+  List<S> _stringFilter(ListFilterModel<S, String> items, String searchText) {
+    items
+      ..applyWeights(searchText)
+      ..removeNullWeights()
+      ..orderByWeight();
 
-abstract class Searchable {
-  late String title;
-  late String description;
-  late DateTime creationDate;
-  late DateTime modificationDate;
+    return items.simplified as List<S>;
+  }
 }

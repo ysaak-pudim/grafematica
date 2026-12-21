@@ -47,11 +47,11 @@ class SearchContextWidget extends StatelessWidget {
           onChanged: (txt) {
             userSearch.value = txt;
 
-            searchResults.value = Search.find<Subject, String>(
+            searchResults.value = Search.find<Subject>(
               items: Subject.allSubjects,
               searchText: txt,
               characteristic: .title,
-            );
+            ) as ListFilterModel<Subject, String>;
           },
         ),
         column.crossAxisAlignment(.start)(
