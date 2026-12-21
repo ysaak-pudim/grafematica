@@ -1,5 +1,13 @@
 part of 'subject.dart';
 
+/// Usage example:
+///
+///```
+///final subject = Subject(
+///                  title: "Easy Subject",
+///                  level: DifficultyLevel.beginner
+///                );
+///```
 enum DifficultyLevel {
   beginner,
   intermediate,
@@ -418,29 +426,18 @@ enum SubjectCategoryFilter {
   // TODO
   ;
 
-  List<Subject> filterSubjects(List<Subject> subjectsList) {
-    final list = <Subject>[];
-
+  List<Subject> filterSubjects(List<Subject> list) {
     switch (this) {
       // filtering by level
       case .level:
-        for (final level in DifficultyLevel.orderedDifficulties) {
-          list.addAll(subjectsList.where((s) => s.level == level));
-        }
-        return list;
+        return [
+          for (final level in DifficultyLevel.orderedDifficulties)
+            ...list.where((s) => s.level == level),
+        ];
 
       // filtering by title
       case .title:
-        // TODO: a better analyzer
-        for (final c
-            in 'a b c d e f g h i j k l m n o p q r s t u v w x y z'.split(
-              '',
-            )) {
-          list.addAll(
-            subjectsList.where((s) => s.title.toLowerCase().startsWith(c)),
-          );
-        }
-        return list;
+        return [];
 
       //case _:
       //  return [];

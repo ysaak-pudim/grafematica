@@ -4,6 +4,7 @@ import 'package:grafematica/sugar/sugar.dart';
 
 part '_tools.dart';
 
+/// probably a temporary object for logging
 final _logger = Logger();
 
 enum CharacteristicOfSearch {
@@ -41,48 +42,43 @@ final class Search<S extends Searchable> {
     required String searchText,
     required CharacteristicOfSearch characteristic,
   }) {
-    try {
-      switch (characteristic) {
-        // .title case.
-        // It uses a lightweight algorithm to find matches on titles
-        // based on [searchText] variable
-        case .title:
-          return _stringFilter(
-            items
-                .map<ListFilterComponent<S, String>>(
-                  (s) => .new(s, filterItem: s.title),
-                )
-                .toList(),
-            searchText,
-          );
+    switch (characteristic) {
+      // .title case.
+      // It uses a lightweight algorithm to find matches on titles
+      // based on [searchText] variable
+      case .title:
+        return _stringFilter(
+          items
+              .map<ListFilterComponent<S, String>>(
+                (s) => .new(s, filterItem: s.title),
+              )
+              .toList(),
+          searchText,
+        );
 
-        // .description case.
-        // It uses the same algorithm as for the .title case.
-        case .description:
-          return _stringFilter(
-            items
-                .map<ListFilterComponent<S, String>>(
-                  (s) => .new(s, filterItem: s.description),
-                )
-                .toList(),
-            searchText,
-          );
+      // .description case.
+      // It uses the same algorithm as for the .title case.
+      case .description:
+        return _stringFilter(
+          items
+              .map<ListFilterComponent<S, String>>(
+                (s) => .new(s, filterItem: s.description),
+              )
+              .toList(),
+          searchText,
+        );
 
-        // .creationDate case.
-        // It uses a proper algorithm, based on .title case algorithm
-        case .creationDate:
-          return [];
+      // .creationDate case.
+      // It uses a proper algorithm, based on .title case algorithm
+      case .creationDate:
+        return [];
 
-        // .modificationDate case.
-        // It uses the same algorithm as for the .creationDate case.
-        case .modificationDate:
-          return [];
-        // TODO
-      }
-    } catch (e) {
-      print(e);
+      // .modificationDate case.
+      // It uses the same algorithm as for the .creationDate case.
+      case .modificationDate:
+        return [];
+      // TODO
     }
-    return [];
   }
 
   List<S> _stringFilter(ListFilterModel<S, String> items, String searchText) {

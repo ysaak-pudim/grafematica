@@ -1,15 +1,5 @@
 part of 'search.dart';
 
-extension on String {
-  List<String> pythonSplit(String pattern) {
-    if (contains(pattern)) {
-      return split(pattern);
-    } else {
-      return [this];
-    }
-  }
-}
-
 extension _ListFilterModelSearchTools on ListFilterModel {
   void applyWeights(String searchText) {
     for (final item in this) {
@@ -63,8 +53,10 @@ extension _ListFilterComponentSearchTools on ListFilterComponent {
   }
 
   int getSearchWeight(String searchText) {
-    searchText = searchText.trim().toLowerCase();
+    // important treatment on 'searchText' and 'txt' variables
+    searchText = searchText.toLowerCase().trimLeft().trimRight();
     final txt = filterItem.toString().toLowerCase();
+
     // weight variable
     int weight = 0;
 
@@ -74,10 +66,10 @@ extension _ListFilterComponentSearchTools on ListFilterComponent {
 
       // otherwise another weight analysis
     } else {
-      for (final word in searchText.pythonSplit(' ')) {
+      for (final word in searchText.ssplit(' ')) {
         if (txt.contains(word)) {
           var wordTempWeight = 4;
-          final int occurrencies = txt.pythonSplit(word).length - 1;
+          final int occurrencies = txt.ssplit(word).length - 1;
 
           if (occurrencies >= 2) {
             wordTempWeight *= occurrencies;
