@@ -84,29 +84,29 @@ class AppNavigationBarWidget extends StatelessWidget {
                 .mainAxisSize(.min)
                 .margin(.bottom(15))(
               children: [
-                NavigationDestinationWidget(
+                _NavigationDestination(
                   icon: fluent_ui.FluentIcons.home,
                   index: 0,
                 ),
 
                 _divider,
 
-                NavigationDestinationWidget(
+                _NavigationDestination(
                   icon: fluent_ui.FluentIcons.insights,
                   index: 1,
                 ),
-                NavigationDestinationWidget(
+                _NavigationDestination(
                   icon: fluent_ui.FluentIcons.charticulator_linking_data,
                   index: 2,
                 ),
-                NavigationDestinationWidget(
+                _NavigationDestination(
                   icon: fluent_ui.FluentIcons.charticulator_linking_sequence,
                   index: 3,
                 ),
 
                 _divider,
 
-                NavigationDestinationWidget(
+                _NavigationDestination(
                   icon: fluent_ui.FluentIcons.settings,
                   index: 4,
                 ),
@@ -117,8 +117,8 @@ class AppNavigationBarWidget extends StatelessWidget {
   }
 }
 
-class NavigationDestinationWidget extends SignalWidget {
-  const NavigationDestinationWidget({
+class _NavigationDestination extends SignalWidget {
+  const _NavigationDestination({
     super.key,
     this.icon,
     required this.index,

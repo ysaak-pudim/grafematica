@@ -16,11 +16,11 @@ extension _ListFilterModelSearchTools on ListFilterModel {
 
     final copyList = [...this];
     for (final i in range(0, length)) {
-      this[i] = copyList.removeItemOfMaxWeight()!; // null check because the list is not empty here
+      this[i] = copyList.popItemOfMaxWeight()!; // null check because the list is not empty here
     }
   }
 
-  ListFilterComponent? removeItemOfMaxWeight() => isEmpty
+  ListFilterComponent? popItemOfMaxWeight() => isEmpty
       ? null
       : removeAt(
           indexOfMaxWeight!,
@@ -34,7 +34,7 @@ extension _ListFilterModelSearchTools on ListFilterModel {
 
     // algorithm for 2 or more items
     int indexOfMaxWeight_ = 0;
-    for (int i in range(0, length)) {
+    for (final i in range(1, length)) {
       if (this[i].weight > this[indexOfMaxWeight_].weight) {
         indexOfMaxWeight_ = i;
       }
@@ -68,14 +68,14 @@ extension _ListFilterComponentSearchTools on ListFilterComponent {
     } else {
       for (final word in searchText.ssplit(' ')) {
         if (txt.contains(word)) {
-          var wordTempWeight = 4;
-          final int occurrencies = txt.ssplit(word).length - 1;
+          var wordWeight = 4;
+          final int quantityOfOccurrencies = txt.ssplit(word).length - 1;
 
-          if (occurrencies >= 2) {
-            wordTempWeight *= occurrencies;
+          if (quantityOfOccurrencies >= 2) {
+            wordWeight *= quantityOfOccurrencies;
           }
 
-          weight += wordTempWeight;
+          weight += wordWeight;
         }
       }
     }

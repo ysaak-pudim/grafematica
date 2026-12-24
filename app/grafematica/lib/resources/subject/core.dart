@@ -77,9 +77,18 @@ final class Subject extends Searchable {
   /// Dependents of this subject
   late final Set<Subject> _dependents;
 
+  /// A Map that must contain all dependencies separated by level.
+  ///
+  /// WARNING: methods and constructors in this class uses null check operator (!)
+  /// on accessing the members of this Map.
   final SubjectsLevelMap _dependenciesLevelMap = {
     for (final dl in DifficultyLevel.values) dl: {},
   };
+
+  /// A Map that must contain all dependents separated by level.
+  ///
+  /// WARNING: methods and constructors in this class uses null check operator (!)
+  /// on accessing the members of this Map.
   final SubjectsLevelMap _dependentsLevelMap = {
     for (final dl in DifficultyLevel.values) dl: {},
   };
@@ -136,7 +145,8 @@ final class Subject extends Searchable {
         _dependentsLevelMap[d.level]!.add(d);
       } catch (_) {
         _logger.w(
-          "The difficulty level '$d.level' is not included on [DifficultyLevel.orderedDifficulties] list.",
+          "The difficulty level '${d.level}' is not included on [DifficultyLevel.orderedDifficulties] list.\n"
+          "Because that, the dependent $d for subject $this will not be included.",
         );
       }
     }
@@ -362,9 +372,7 @@ final class Subject extends Searchable {
   }
 
   @override
-  toString() {
-    return "\n${{'id': id, 'title': title}}\n";
-  }
+  toString() => "\n${{'id': id, 'title': title}}\n";
 
   /// ...
   static OrderedByLevelSubjectsList _sortByLevel(SubjectsLevelMap subjectsMap) {

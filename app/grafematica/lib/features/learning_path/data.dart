@@ -1,5 +1,4 @@
-part of 'learn_page.dart';
+part of 'learning_path.dart';
 
-final subjectSearch = Search<Subject>();
 final subjectSearchResults = ListSignal<Subject>([]);
 final userSearch = signal('');

@@ -4,7 +4,11 @@ class SubjectWidget extends StatelessWidget {
   final Subject _subject;
   late final Widget _widget;
 
-  SubjectWidget.listItem({super.key, required this._subject}) {
+  SubjectWidget.card(this._subject, {super.key}) {
+    _widget = Container();
+  }
+
+  SubjectWidget.listItem(this._subject, {super.key}) {
     _widget = LayoutBuilder(
       builder: (context, constraints) =>
           outlinedColumn.crossAxisAlignment(.start)(
@@ -20,15 +24,21 @@ class SubjectWidget extends StatelessWidget {
     );
   }
 
-  SubjectWidget.richGraphNode({super.key, required this._subject}) {
-    //
+  SubjectWidget.graphNode(this._subject, {super.key}) {
+    final style = BoxStyler().onPressed(.scale(1.1)).onHovered(.scale(1.1));
+    _widget = PressableBox(
+      style: style,
+      child: levelCircleWidget(levelColor),
+      onPress: () {},
+    );
   }
 
-  SubjectWidget.graphNode({super.key, required this._subject}) {
-    _widget = Pressable(child: levelCircleWidget(levelColor), onPress: () {});
+  SubjectWidget.richGraphNode(this._subject, {super.key}) {
+    final style = BoxStyler();
+    _widget = PressableBox(style: style, child: row());
   }
 
-  SubjectWidget.mention({super.key, required this._subject}) {
+  SubjectWidget.mention(this._subject, {super.key}) {
     //TODO
   }
 
