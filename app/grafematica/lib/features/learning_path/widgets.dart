@@ -142,16 +142,16 @@ class _SubjectComponentManager {
       // avoids some troubles
       if (region.isEmpty) continue;
 
-      for (var remaining = region.length, i = -1, llvl = 0; ; remaining--) {
+      for (var remaining = region.length, i = -1, dlvl = 0; ; remaining--) {
         if (remaining == 0) break;
         final component = region[region.length - remaining];
-        if (component.llvl_ == llvl) {
+        if (component.dlvl_ == dlvl) {
           i++;
         } else {
           i = 0;
-          llvl = component.llvl_;
+          dlvl = component.dlvl_;
         }
-        component.position = Point(200 * i, 150 * llvl);
+        component.position = Point(200 * i, 150 * dlvl);
         yield component;
       }
     }
@@ -240,7 +240,7 @@ final class _SubjectComponent {
   final Subject subject;
   late Point position;
   List<Point>? arrowFrom;
-  int get llvl_ => subject.dependencyLevel;
+  int get dlvl_ => subject.dependencyLevel;
   late final _ComponentRegionAddress _raddr;
 
   factory _SubjectComponent({required Subject subject}) {
