@@ -89,7 +89,20 @@ class LearningPathWidget extends StatelessWidget {
           minScale: 0.6,
           maxScale: 1.1,
 
-          child: Stack(),
+          child: SizedBox(
+            width: 10000,
+            height: 5000,
+            child: Stack(
+              children: [
+                for (final c in _SubjectComponentManager.components)
+                  Positioned(
+                    left: c.position.x.toDouble(),
+                    top: c.position.y.toDouble(),
+                    child: SubjectWidget.learningPath(c.subject),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -97,55 +110,92 @@ class LearningPathWidget extends StatelessWidget {
 }
 
 class _SubjectComponentManager {
-  /// A list containing all the subjects, separated by level
-  Iterable<_SubjectComponent> get components sync* {
-    final subjects = Subject.filterBy(.level);
+  static bool cached = false;
+
+  /// A list containing all the subject components, separated by level
+  static Iterable<_SubjectComponent> get components sync* {
+    // Simple important step before
+    if (cached) {
+      for (final c in _SubjectComponent._allComponents) {
+        yield c;
+      }
+
+      return;
+    } else if (
+    // TODO: it must verify if was added new subjects
+    true) {
+      // TODO: logic
+    }
+
+    // Now the algorithm
+
+    final subjects = Subject.allSubjects;
 
     for (final s in subjects) {
-      final subjectComponent = s.toSubjectComponent();
-      _logger.d(
-        'converted subject $s into a subject component $subjectComponent.',
-      );
-      yield subjectComponent;
+      s.toSubjectComponent();
     }
-  }
-}
 
-final class _SubjectComponent {
-  static final List<_SubjectComponent> allComponents = [];
+    for (final disorderedRegion_
+        in _SubjectComponent._allComponentsByRegion.values) {
+      // ordered region
+      final region = orderByDependencies(disorderedRegion_).toList();
+      // avoids some troubles
+      if (region.isEmpty) continue;
 
-  final Subject subject;
-  late final Point position;
-  List<Point>? arrowFrom;
-  _SubjectComponent({
-    required this.subject,
-    //required this.position,
-    //this.arrowFrom,
-  }) {
-    position = _nextPosition(subject);
-    allComponents.add(this);
-  }
-
-  static Point _nextPosition(Subject subject) {
-    final raddr = _ComponentRegionAddress.fromDifficultyLevel(subject.level),
-        raddrNum = raddr.asNumber;
-
-    if (allComponents.isEmpty) {
-      // TODO: logic
-      return Point(0, 0);
-    } else {
-      // TODO: another logic
-      return Point(0, 0);
+      for (var remaining = region.length, i = -1, llvl = 0; ; remaining--) {
+        if (remaining == 0) break;
+        final component = region[region.length - remaining];
+        if (component.llvl_ == llvl) {
+          i++;
+        } else {
+          i = 0;
+          llvl = component.llvl_;
+        }
+        component.position = Point(200 * i, 150 * llvl);
+        yield component;
+      }
     }
-  }
-}
 
-extension on Subject {
-  _SubjectComponent toSubjectComponent() => .new(
-    subject: this,
-    //position: _SubjectComponent._nextPosition(this),
-    //arrowFrom: [],
-  );
+    cached = true;
+  }
+
+  static Iterable<_SubjectComponent> orderByDependencies(
+    Iterable<_SubjectComponent> region,
+  ) sync* {
+    int level = 0;
+    Set<_SubjectComponent> cache = {};
+
+    do {
+      // INITIAL PART
+      if (level == 0) {
+        cache = region
+            .where((component) => component.subject.dependencyLevel == 0)
+            .toSet();
+
+        for (final component in cache) {
+          yield component;
+        }
+
+        level++;
+      }
+
+      // FORWARD PART
+      // step 1
+      cache = {
+        for (final component in cache)
+          ...component.subject.dependents
+              .where((d) => d.dependencyLevel == level)
+              .map((s) => s.component!),
+      };
+
+      // step 2
+      for (final component in cache) {
+        yield component;
+      }
+
+      level++;
+    } while (cache.isNotEmpty);
+  }
 }
 
 enum _ComponentRegionAddress {
@@ -178,4 +228,66 @@ enum _ComponentRegionAddress {
     .addrX1 => -1,
     .addrX2 => -2,
   };
+}
+
+final class _SubjectComponent {
+  static List<_SubjectComponent> _allComponents = [];
+  static Map<_ComponentRegionAddress, List<_SubjectComponent>>
+  _allComponentsByRegion = {
+    for (final r in _ComponentRegionAddress.values) r: [],
+  };
+
+  final Subject subject;
+  late Point position;
+  List<Point>? arrowFrom;
+  int get llvl_ => subject.dependencyLevel;
+  late final _ComponentRegionAddress _raddr;
+
+  factory _SubjectComponent({required Subject subject}) {
+    final c = _SubjectComponent.raw(
+      subject: subject,
+      //position: _nextPosition(subject),
+      arrowFrom: null,
+    ).._raddr = _ComponentRegionAddress.fromDifficultyLevel(subject.level);
+
+    _allComponents.add(c);
+    _allComponentsByRegion[c._raddr]!.add(c);
+
+    return c;
+  }
+
+  _SubjectComponent.raw({
+    required this.subject,
+    //required this.position,
+    required this.arrowFrom,
+  });
+
+  void translateAddr(
+    _ComponentRegionAddress addr, {
+    required (num, num) translation,
+  }) {
+    for (final c in _allComponentsByRegion[addr]!) {
+      c.position += Point(translation.$1, translation.$2);
+    }
+  }
+
+  static void reset() {
+    _allComponents = [];
+    _allComponentsByRegion = {
+      for (final r in _ComponentRegionAddress.values) r: [],
+    };
+    _subjectToComponentMap = {};
+  }
+}
+
+var _subjectToComponentMap = <Subject, _SubjectComponent>{};
+
+extension on Subject {
+  _SubjectComponent toSubjectComponent() {
+    final component = _SubjectComponent(subject: this);
+    _subjectToComponentMap[this] = component;
+    return component;
+  }
+
+  _SubjectComponent? get component => _subjectToComponentMap[this];
 }

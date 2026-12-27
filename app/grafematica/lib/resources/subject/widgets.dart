@@ -8,6 +8,10 @@ class SubjectWidget extends StatelessWidget {
     _widget = Container();
   }
 
+  factory learningPath(Subject subject) {
+    return SubjectWidget.listItem(subject);
+  }
+
   SubjectWidget.listItem(this._subject, {super.key}) {
     _widget = LayoutBuilder(
       builder: (context, constraints) =>
@@ -70,7 +74,7 @@ class SubjectWidget extends StatelessWidget {
       );
 
   Widget subjectDependenciesWidget() {
-    return outlinedRow.padding(.all(5)).mainAxisSize(.min)(
+    final widget = outlinedRow.padding(.all(5)).mainAxisSize(.min)(
       children: <Widget>[
         for (final pair in _subject.orderedDependenciesList)
           Row(
@@ -81,6 +85,8 @@ class SubjectWidget extends StatelessWidget {
           ),
       ],
     );
+
+    return _subject.hasAnyDependencies ? widget : Container();
   }
 
   Widget subjectDependentsWidget() {
@@ -103,7 +109,7 @@ class SubjectWidget extends StatelessWidget {
     try {
       return _widget;
     } catch (e) {
-      return box(child: Text(e.toString()));
+      return box(child: text(e.toString()));
     }
   }
 

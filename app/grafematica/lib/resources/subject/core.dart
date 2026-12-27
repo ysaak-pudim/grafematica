@@ -71,11 +71,14 @@ final class Subject extends Searchable {
   /// It must be unique
   late final String id;
 
+  int _dependencyLevel = 0;
+  int get dependencyLevel => _dependencyLevel;
+
   /// Subject dependencies
-  late final Set<Subject> _dependencies;
+  final Set<Subject> _dependencies = {};
 
   /// Dependents of this subject
-  late final Set<Subject> _dependents;
+  final Set<Subject> _dependents = {};
 
   /// A Map that must contain all dependencies separated by level.
   ///
@@ -126,9 +129,8 @@ final class Subject extends Searchable {
     // it uses a simple, unique id
     this.id = id ?? "subject-$_getNewId";
 
-    // we want the elements, not the reference to the sets
-    _dependencies = {...?dependencies};
-    _dependents = {...?dependents};
+    addDependencies(dependencies ?? {});
+    addDependents(dependents ?? {});
 
     // once that d cannot be this instance, then we does not need to check if d == this
     for (final d in _dependencies) {
@@ -256,8 +258,34 @@ final class Subject extends Searchable {
   /// Checks if it has the given dependency
   bool hasDependency(Subject dependency) => dependencies.contains(dependency);
 
+  /// Returns true if [dependencies] is not empty
+  bool get hasAnyDependencies => _dependencies.isNotEmpty;
+
   /// Checks if it has the given dependent
   bool hasDependent(Subject dependent) => dependents.contains(dependent);
+
+  /// Returns true if [dependents] is not empty
+  bool get hasAnyDependents => _dependents.isNotEmpty;
+
+  int _updateDependencyLevel() {
+    if (dependencies.isEmpty) return (_dependencyLevel = 0);
+
+    final sbjWithMaxDependencyLevel = [
+      ...dependencies,
+    ].reduce((s1, s2) => s1._dependencyLevel < s2._dependencyLevel ? s2 : s1);
+    _dependencyLevel = sbjWithMaxDependencyLevel._dependencyLevel + 1;
+
+    // async call
+    __updateDependencyLevelOfDependents();
+
+    return _dependencyLevel;
+  }
+
+  void __updateDependencyLevelOfDependents() async {
+    for (final d in dependents) {
+      d._updateDependencyLevel();
+    }
+  }
 
   /// Adds a dependency to the subject
   void addDependency(Subject dependency) {
@@ -284,34 +312,14 @@ final class Subject extends Searchable {
       // debug message
       _logger.d("Subject $this was added as a dependent from $dependency");
     }
+
+    _updateDependencyLevel();
   }
 
   /// Adds dependencies of this subject
   void addDependencies(Set<Subject> dependencies) {
     for (final d in dependencies) {
-      // jumps if dependency is itself
-      if (d == this) {
-        // warning message
-        _logger.w("Subject $this tried to add itself as a dependency.");
-        continue;
-      }
-
-      // adds dependency to the set
-      _dependencies.add(d);
-
-      // debug message
-      _logger.d("Subject $d was added as a dependency for $this");
-
-      // adds dependency to [_dependenciesLevelMap] based on level
-      _dependenciesLevelMap[d.level]!.add(d);
-
-      // also ensures that it is included on the dependents database of the other subject
-      if (!d.hasDependent(this)) {
-        d.addDependent(this);
-
-        // debug message
-        _logger.d("Subject $this added as a dependent of $d");
-      }
+      addDependency(d);
     }
   }
 
@@ -345,29 +353,7 @@ final class Subject extends Searchable {
   /// Adds dependents of this object
   void addDependents(Set<Subject> dependents) {
     for (final d in dependents) {
-      // jumps if dependent is itself
-      if (d == this) {
-        // warning message
-        _logger.w("Subject $this tried to add itself as a dependent.");
-        continue;
-      }
-
-      // adds dependent to the set
-      _dependents.add(d);
-
-      // debug message
-      _logger.d("Subject $d was added as a dependent from $this");
-
-      // adds dependent to [_dependentsLevelMap] based on level
-      _dependentsLevelMap[d.level]!.add(d);
-
-      // also ensures that it is included on the dependencies database of the other subject
-      if (!d.hasDependency(this)) {
-        d.addDependency(this);
-
-        // debug message
-        _logger.d("Subject $this added as a dependency for $d");
-      }
+      addDependent(d);
     }
   }
 
